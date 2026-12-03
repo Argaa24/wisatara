@@ -72,14 +72,32 @@
                         </div>
                         <p class="text-emerald-300 text-sm mt-1 font-semibold italic">"{{ $pemandu->tagline_pemandu ?? 'Pemandu Lokal Wisatara' }}"</p>
                         <p class="text-slate-400 text-xs mt-1">📍 Domisili: {{ $pemandu->kota->nama_kota ?? 'Indonesia' }} • Kontak: {{ $pemandu->no_hp ?? '-' }}</p>
+                        @if($pemandu && $pemandu->bahasa->count() > 0)
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                @foreach($pemandu->bahasa as $bahasa)
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-emerald-100 border border-white/15">
+                                        🗣️ {{ $bahasa->nama_bahasa }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 </div>
 
-                <div class="text-right">
-                    <span class="text-xs uppercase tracking-wider font-bold text-slate-400 block mb-1">Status Ketersediaan:</span>
-                    <span class="px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                        ● {{ $pemandu->status_ketersediaan ?? 'Tersedia' }}
-                    </span>
+                <div class="flex flex-col sm:items-end gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <form action="/pemandu/ketersediaan/toggle" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" title="Klik untuk mengubah status ketersediaan Anda"
+                                    class="px-4 py-1.5 rounded-full text-xs font-bold transition border cursor-pointer
+                                    {{ ($pemandu->status_ketersediaan ?? 'Tersedia') === 'Tersedia' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border-rose-500/40 hover:bg-rose-500/30' }}">
+                                ● {{ $pemandu->status_ketersediaan ?? 'Tersedia' }} (Ubah)
+                            </button>
+                        </form>
+                        <a href="/pemandu/profil/edit" class="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-slate-900 hover:bg-emerald-50 transition shadow-sm">
+                            ✏️ Edit Profil & Bahasa
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -236,9 +254,23 @@
                                 </div>
                             </div>
 
-                            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                                <span class="font-black text-emerald-600 text-base">Rp {{ number_format($paket->harga_per_orang, 0, ',', '.') }} / orang</span>
-                                <span class="text-slate-500">⏱️ {{ $paket->durasi_jam }} Jam</span>
+                            <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs gap-2">
+                                <div>
+                                    <span class="font-black text-emerald-600 text-base">Rp {{ number_format($paket->harga_per_orang, 0, ',', '.') }}</span>
+                                    <span class="text-slate-400">/ orang • ⏱️ {{ $paket->durasi_jam }} Jam</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <a href="/pemandu/paket/{{ $paket->id_paket }}/edit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition">
+                                        ✏️ Edit
+                                    </a>
+                                    <form action="/pemandu/paket/{{ $paket->id_paket }}" method="POST" class="inline" onsubmit="return confirm('Yakin ingin menghapus paket tur ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200 transition">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     @endforeach

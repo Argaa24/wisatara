@@ -69,8 +69,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pemandu/dashboard', [DashboardController::class, 'pemandu'])->name('pemandu.dashboard');
     Route::post('/pemandu/reservasi/{id}/status', [PemanduController::class, 'updateStatusReservasi'])->name('pemandu.reservasi.status');
+
+    // Fitur Pemandu Kelola Profil, Bahasa & Ketersediaan
+    Route::get('/pemandu/profil/edit', [PemanduController::class, 'editProfil'])->name('pemandu.profil.edit');
+    Route::post('/pemandu/profil', [PemanduController::class, 'updateProfil'])->name('pemandu.profil.update');
+    Route::post('/pemandu/ketersediaan/toggle', [PemanduController::class, 'toggleKetersediaan'])->name('pemandu.ketersediaan.toggle');
     
-    // Fitur Pemandu Menambah Paket Tur Mandiri
+    // Fitur Pemandu Kelola Paket Tur Mandiri (Create, Edit, Delete)
     Route::get('/pemandu/paket/create', [PemanduController::class, 'createPaket'])->name('pemandu.paket.create');
     Route::post('/pemandu/paket', [PemanduController::class, 'storePaket'])->name('pemandu.paket.store');
+    Route::get('/pemandu/paket/{id}/edit', [PemanduController::class, 'editPaket'])->name('pemandu.paket.edit');
+    Route::put('/pemandu/paket/{id}', [PemanduController::class, 'updatePaket'])->name('pemandu.paket.update');
+    Route::delete('/pemandu/paket/{id}', [PemanduController::class, 'destroyPaket'])->name('pemandu.paket.delete');
 });
