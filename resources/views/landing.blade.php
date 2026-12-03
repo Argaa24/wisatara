@@ -148,13 +148,13 @@
             </p>
 
             <!-- SEARCH FILTER BOX -->
-            <div class="mt-10 max-w-4xl mx-auto bg-white p-4 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200">
-                <form action="/" method="GET" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+            <div class="mt-10 max-w-5xl mx-auto bg-white p-4 rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200">
+                <form action="/#paket" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-center">
                     <!-- Pilih Kota -->
                     <div class="text-left px-4 py-2 bg-slate-50 rounded-2xl border border-slate-200/80">
                         <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Kota Destinasi</label>
                         <select name="kota" class="mt-1 w-full bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
-                            <option value="">Semua Kota di Indonesia</option>
+                            <option value="">Semua Kota</option>
                             @foreach($kotaList as $kota)
                                 <option value="{{ $kota->id_kota }}" {{ request('kota') == $kota->id_kota ? 'selected' : '' }}>
                                     {{ $kota->nama_kota }}
@@ -165,7 +165,7 @@
 
                     <!-- Kategori Pengalaman -->
                     <div class="text-left px-4 py-2 bg-slate-50 rounded-2xl border border-slate-200/80">
-                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Kategori Pengalaman</label>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Kategori</label>
                         <select name="kategori" class="mt-1 w-full bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
                             <option value="">Semua Kategori</option>
                             @foreach($kategoriList as $kat)
@@ -173,6 +173,29 @@
                                     {{ $kat->nama_kategori }}
                                 </option>
                             @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Bahasa Pemandu -->
+                    <div class="text-left px-4 py-2 bg-slate-50 rounded-2xl border border-slate-200/80">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Bahasa</label>
+                        <select name="bahasa" class="mt-1 w-full bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
+                            <option value="">Semua Bahasa</option>
+                            @foreach($bahasaList as $bahasa)
+                                <option value="{{ $bahasa->id_bahasa }}" {{ request('bahasa') == $bahasa->id_bahasa ? 'selected' : '' }}>
+                                    {{ $bahasa->nama_bahasa }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Ketersediaan Pemandu -->
+                    <div class="text-left px-4 py-2 bg-slate-50 rounded-2xl border border-slate-200/80">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Ketersediaan</label>
+                        <select name="ketersediaan" class="mt-1 w-full bg-transparent text-sm font-semibold text-slate-800 focus:outline-none cursor-pointer">
+                            <option value="">Semua Status</option>
+                            <option value="Tersedia" {{ request('ketersediaan') == 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
+                            <option value="Tidak Tersedia" {{ request('ketersediaan') == 'Tidak Tersedia' ? 'selected' : '' }}>Tidak Tersedia</option>
                         </select>
                     </div>
 
@@ -312,16 +335,23 @@
     </section>
 
     <!-- SECTION PAKET TUR PRIVAT (EXPERIENCES) -->
-    <section id="paket" class="py-16 bg-slate-50">
+    <section id="paket" class="py-16 bg-slate-50 scroll-mt-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-12">
-                <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Eksklusif & Autentik</span>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Paket Tur Privat Populer</h2>
-                <p class="text-slate-500 mt-1">Hanya rombongan Anda sendiri. Rute perjalanan dapat disesuaikan!</p>
+            <div class="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Eksklusif & Autentik</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Paket Tur Privat Populer</h2>
+                    <p class="text-slate-500 mt-1">Hanya rombongan Anda sendiri. Rute perjalanan dapat disesuaikan!</p>
+                </div>
+                @if(request()->anyFilled(['kota', 'kategori', 'bahasa', 'ketersediaan']))
+                    <a href="/#paket" class="inline-flex items-center space-x-1.5 px-4 py-2 rounded-full bg-white border border-slate-200 hover:border-rose-300 text-xs font-bold text-slate-600 hover:text-rose-600 transition shadow-sm self-start sm:self-auto">
+                        <span>✕ Reset Filter Pencarian</span>
+                    </a>
+                @endif
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @foreach($paketList as $paket)
+                @forelse($paketList as $paket)
                     <div class="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition border border-slate-200 flex flex-col justify-between">
                         <div>
                             <div class="relative h-56 bg-slate-200">
@@ -384,7 +414,16 @@
                             </a>
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="col-span-3 bg-white rounded-3xl p-10 text-center border border-slate-200">
+                        <span class="text-3xl block mb-2">🧭</span>
+                        <h3 class="font-bold text-slate-800 text-base">Belum Ada Paket Tur yang Cocok</h3>
+                        <p class="text-xs text-slate-500 mt-1">Coba ubah pilihan kota, kategori, bahasa, atau ketersediaan pemandu.</p>
+                        <a href="/#paket" class="mt-4 inline-block px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-xl transition">
+                            Tampilkan Semua Tur
+                        </a>
+                    </div>
+                @endforelse
             </div>
         </div>
     </section>
@@ -445,5 +484,15 @@
         </div>
     </footer>
 
+    @if(request()->anyFilled(['kota', 'kategori', 'bahasa', 'ketersediaan']))
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const paketSection = document.getElementById('paket');
+            if (paketSection) {
+                paketSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    </script>
+    @endif
 </body>
 </html>

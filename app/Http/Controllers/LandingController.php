@@ -33,6 +33,25 @@ class LandingController extends Controller
 
         if ($request->filled('kategori')) {
             $paketQuery->where('id_kategori', $request->kategori);
+            $pemanduQuery->whereHas('paketTur', function ($q) use ($request) {
+                $q->where('id_kategori', $request->kategori);
+            });
+        }
+
+        if ($request->filled('bahasa')) {
+            $pemanduQuery->whereHas('bahasa', function ($q) use ($request) {
+                $q->where('bahasa.id_bahasa', $request->bahasa);
+            });
+            $paketQuery->whereHas('pemandu.bahasa', function ($q) use ($request) {
+                $q->where('bahasa.id_bahasa', $request->bahasa);
+            });
+        }
+
+        if ($request->filled('ketersediaan')) {
+            $pemanduQuery->where('status_ketersediaan', $request->ketersediaan);
+            $paketQuery->whereHas('pemandu', function ($q) use ($request) {
+                $q->where('status_ketersediaan', $request->ketersediaan);
+            });
         }
 
         $pemanduList = $pemanduQuery->take(4)->get();
