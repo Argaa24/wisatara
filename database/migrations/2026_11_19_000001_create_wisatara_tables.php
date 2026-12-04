@@ -137,7 +137,7 @@ return new class extends Migration
             $table->foreignId('id_pemandu')->constrained('pemandu_lokal', 'id_pemandu')->cascadeOnDelete();
             $table->unsignedTinyInteger('rating');
             $table->text('komentar');
-            $table->date('tgl_ulasan')->default(now());
+            $table->date('tgl_ulasan')->nullable();
             $table->timestamps();
         });
 
@@ -147,7 +147,7 @@ return new class extends Migration
             $table->foreignId('id_wisatawan')->constrained('wisatawan', 'id_wisatawan')->cascadeOnDelete();
             $table->foreignId('id_paket')->nullable()->constrained('paket_tur', 'id_paket')->cascadeOnDelete();
             $table->foreignId('id_pemandu')->nullable()->constrained('pemandu_lokal', 'id_pemandu')->cascadeOnDelete();
-            $table->dateTime('tgl_simpan')->default(now());
+            $table->dateTime('tgl_simpan')->useCurrent();
             $table->timestamps();
         });
     }
